@@ -24,7 +24,7 @@ from docutils.parsers.rst import directives
 from sphinx.util import logging
 from sphinx.util.osutil import ensuredir, relative_uri
 from sphinx.util.docutils import SphinxDirective
-from sphinx.config import Config
+from sphinx.config import ENUM, Config
 from sphinx.builders.html import StandaloneHTMLBuilder
 from sphinx.builders.latex import LaTeXBuilder
 from sphinx.environment import BuildEnvironment
@@ -360,8 +360,14 @@ def html_visit_lily_node(self, node: lily_inline_node | lily_outline_node):
 
     for score in scores:
         self.body.append(
-            '<img class="%s" src="%s" alt="%s" style="%s"/>'
-            % (_CLS, score, self.encode(node['lilysrc']).strip(), score_style)
+            '<img class="%s" data-color-scheme="%s" src="%s" alt="%s" style="%s"/>'
+            % (
+                _CLS,
+                self.encode(self.builder.config.lilypond_score_color_scheme),
+                score,
+                self.encode(node['lilysrc']).strip(),
+                score_style,
+            )
         )
 
     if node.get('audio') and out.audios and node.get('controls') == 'bottom':
@@ -526,6 +532,12 @@ def setup(app: Sphinx):
     app.add_config_value('lilypond_builddir', None, 'env', types=str)
 
     app.add_config_value('lilypond_score_format', 'png', 'env', types=str)
+    app.add_config_value(
+        'lilypond_score_color_scheme',
+        'auto',
+        'html',
+        types=ENUM('light', 'dark', 'auto'),
+    )
     app.add_config_value('lilypond_png_resolution', 300, 'env', types=int)
     app.add_config_value('lilypond_inline_score_size', '2.5em', 'env', types=str)
     app.add_config_value('lilypond_include_paths', [], 'env', types=list)

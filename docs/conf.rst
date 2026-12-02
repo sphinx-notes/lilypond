@@ -24,6 +24,19 @@ Configuration
 
    Format of outputed scores.
 
+.. autoconfval:: lilypond_score_color_scheme
+
+   Color scheme for HTML scores (SVG and PNG). The default, ``'auto'``, follows
+   the system preference or the light/dark switch provided by the documentation
+   theme. Use ``'light'`` to keep the original colors or ``'dark'`` to always
+   invert them. Colored annotations are also inverted in dark mode.
+
+   The switches of Furo, PyData Sphinx Theme, Sphinx Book Theme,
+   sphinx-rtd-dark-mode, Shibuya, Sphinx Awesome Theme, Piccolo Theme and Sphinx
+   Immaterial are recognized; for themes without dark mode (e.g. Alabaster) and
+   for manual switches that leave no marker in the DOM, only the system
+   preference is honored.
+
 .. autoconfval:: lilypond_audio_format
 
    Format of outputed audio, available values: ['wav', 'ogg', 'mp3']
