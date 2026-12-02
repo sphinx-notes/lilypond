@@ -1,3 +1,45 @@
+img.sphinxnotes-lilypond {
+    filter: none;
+}
+
+/* Score color scheme forced by the lilypond_score_color_scheme value. */
+img.sphinxnotes-lilypond[data-color-scheme="dark"] {
+    filter: invert(1);
+}
+
+/* Score color scheme left to 'auto', follows the system preference. */
+@media (prefers-color-scheme: dark) {
+    img.sphinxnotes-lilypond[data-color-scheme="auto"] {
+        filter: invert(1);
+    }
+}
+
+/* Explicit theme selection by the documentation theme beats the system preference. */
+:is(html, body):is(
+    [data-theme="light"], /* furo, pydata-sphinx-theme, sphinx-book-theme,
+                             sphinx-rtd-dark-mode */
+    [data-bs-theme="light"], /* Bootstrap convention, pydata-sphinx-theme */
+    [data-color-mode="light"], /* shibuya */
+    [data-mode="light"], /* piccolo-theme */
+    [data-md-color-scheme="default"], /* sphinx-immaterial */
+    .light /* shibuya */
+) img.sphinxnotes-lilypond[data-color-scheme="auto"] {
+    filter: none;
+}
+
+:is(html, body):is(
+    [data-theme="dark"], /* furo, pydata-sphinx-theme, sphinx-book-theme,
+                            sphinx-rtd-dark-mode */
+    [data-bs-theme="dark"], /* Bootstrap convention, pydata-sphinx-theme */
+    [data-color-mode="dark"], /* shibuya */
+    [data-mode="dark"], /* piccolo-theme */
+    [data-mode="darkest"], /* piccolo-theme, even darker variant */
+    [data-md-color-scheme="slate"], /* sphinx-immaterial */
+    .dark /* shibuya, sphinxawesome-theme */
+) img.sphinxnotes-lilypond[data-color-scheme="auto"] {
+    filter: invert(1);
+}
+
 select.sphinxnotes-lilypond {
     width: 100%;
     margin-top: 5px;
@@ -9,4 +51,13 @@ audio.sphinxnotes-lilypond {
     /* width is dynamiclly set by HTML attributes, see :meth:`html_visit_lily_node` */
     margin-top: 5px;
     border-radius: 5px;
+}
+
+/* Keep the original colors on paper, an inverted score wastes ink and may be
+ * unreadable. `!important` is needed to beat the theme markers selectors above.
+ */
+@media print {
+    img.sphinxnotes-lilypond {
+        filter: none !important;
+    }
 }

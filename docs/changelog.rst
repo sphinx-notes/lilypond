@@ -21,6 +21,13 @@ Change Log
 Version 2.x
 -----------
 
+.. version:: 2.6
+
+   - Add :confval:`lilypond_score_color_scheme` to control HTML score appearance,
+     with automatic system preference detection and support for the light/dark
+     switch of popular themes (Furo, PyData Sphinx Theme, Sphinx Book Theme,
+     Shibuya, Sphinx Awesome Theme, Piccolo Theme and Sphinx Immaterial).
+
 .. version:: 2.5
    :date: 2025-10-28
 
