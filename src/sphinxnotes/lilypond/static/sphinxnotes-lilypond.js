@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', function() {
-    const players = document.querySelectorAll('div.sphinxnotes-lilypond');
+    const players = document.querySelectorAll('div.sphinxnotes-lilypond:not([data-lilypond-playback])');
     
     players.forEach(player => {
         const select = player.querySelector('select');

@@ -111,6 +111,17 @@ Usage
 
       .. versionadded:: 1.3
 
+   .. rst:directive:option:: interactive
+      :type: no value
+
+      Enable note and measure highlighting, click-to-seek and playback following
+      in HTML. See :doc:`playback` for requirements and supported notation.
+
+   .. rst:directive:option:: nointeractive
+      :type: no value
+
+      Keep this score static even when :std:confval:`lilypond_interactive` is enabled.
+
 .. rst:directive:: lilyinclude
 
    The directive is similar to :rst:dir:`lily`,

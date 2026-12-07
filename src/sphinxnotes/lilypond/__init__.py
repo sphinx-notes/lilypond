@@ -118,6 +118,8 @@ class BaseLilyDirective(SphinxDirective):
         'loop': directives.flag,
         'transpose': directives.unchanged,
         'controls': top_or_bottom,
+        'interactive': directives.flag,
+        'nointeractive': directives.flag,
     }
 
     @abstractmethod
@@ -125,6 +127,12 @@ class BaseLilyDirective(SphinxDirective):
         raise NotImplementedError()
 
     def run(self) -> list[nodes.Node]:
+        if 'interactive' in self.options and any(
+            option in self.options for option in ('nointeractive', 'noaudio')
+        ):
+            raise self.error(
+                'interactive cannot be combined with nointeractive or noaudio'
+            )
         try:
             lilysrc = self.read_lily_source()
         except OSError as e:
@@ -157,7 +165,21 @@ class BaseLilyDirective(SphinxDirective):
         node['crop'] = 'nocrop' not in self.options
         node['loop'] = 'loop' in self.options
         node['transpose'] = self.options.get('transpose')
-        node['controls'] = self.options.get('controls', 'bottom')
+        node['interactive'] = (
+            node['audio']
+            and 'nointeractive' not in self.options
+            and ('interactive' in self.options or self.env.config.lilypond_interactive)
+        )
+        node['source_dir'] = getattr(
+            self, '_source_dir', path.dirname(self.env.doc2path(self.env.docname))
+        )
+        node['controls'] = self.options.get(
+            'controls', 'top' if node['interactive'] else 'bottom'
+        )
+        if node['interactive']:
+            from . import interactive
+
+            interactive.track_dependencies(self.env, node)
         return [node]
 
 
@@ -173,6 +195,7 @@ class LilyIncludeDirective(BaseLilyDirective):
     final_argument_whitespace = True
 
     def read_lily_source(self) -> str:
+        self._source_dir = path.dirname(self.env.relfn2path(self.arguments[0])[1])
         return read_source_file(self.env, self.arguments[0])
 
 
@@ -197,6 +220,7 @@ class JianpuIncludeDirective(BaseJianpuDirective):
     final_argument_whitespace = True
 
     def read_jianpu_source(self) -> str:
+        self._source_dir = path.dirname(self.env.relfn2path(self.arguments[0])[1])
         return read_source_file(self.env, self.arguments[0])
 
 
@@ -300,6 +324,18 @@ def get_lilypond_output(
 
 
 def html_visit_lily_node(self, node: lily_inline_node | lily_outline_node):
+    if node.get('interactive'):
+        node.attributes.pop('_playback_rendered', None)
+        from . import interactive
+
+        rendered = interactive.render(self, node)
+        if rendered is not None:
+            self.body.append(rendered)
+            raise nodes.SkipNode
+        self.body.append(
+            '<p class="lilypond-playback-unavailable">Interactive playback unavailable; static score shown.</p>'
+        )
+
     # Helper to append a audio player.
     def append_audio():
         if isinstance(node, lily_inline_node):
@@ -503,6 +539,15 @@ def _on_html_page_context(
         return  # no lilypond score, skip
     app.add_js_file('sphinxnotes-lilypond.js')
     app.add_css_file('sphinxnotes-lilypond.css')
+    if doctree.next_node(
+        lambda node: (
+            bool(node.get('_playback_rendered'))
+            if isinstance(node, nodes.Element)
+            else False
+        )
+    ):
+        app.add_js_file('sphinxnotes-lilypond-playback.js', loading_method='defer')
+        app.add_css_file('sphinxnotes-lilypond-playback.css')
 
 
 def setup(app: Sphinx):
@@ -545,6 +590,8 @@ def setup(app: Sphinx):
 
     app.add_config_value('lilypond_audio_format', 'wav', 'env', types=str)
     app.add_config_value('lilypond_audio_volume', None, 'env', types=float)
+    app.add_config_value('lilypond_interactive', False, 'env', types=bool)
+    app.add_config_value('lilypond_playback_follow', True, 'html', types=bool)
 
     app.connect('config-inited', _config_inited)
     app.connect('html-page-context', _on_html_page_context)

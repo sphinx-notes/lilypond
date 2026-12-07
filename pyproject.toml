@@ -91,3 +91,4 @@ where = ["src"]
 # A maps from PACKAGE NAMES to lists of glob patterns,
 # see also https://setuptools.pypa.io/en/latest/userguide/datafiles.html
 "sphinxnotes.lilypond.static" = ["*.*"]
+"sphinxnotes.lilypond.resources" = ["*.ily"]

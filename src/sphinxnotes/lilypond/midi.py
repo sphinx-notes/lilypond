@@ -39,7 +39,9 @@ def to_audio(
             raise Error('Unsupported audio format "%s"' % audio_format)
         if audio_volume:
             timidity_args += ['--volume=%d' % audio_volume]
-        timidity_args += [fn]
+        extension = 'ogg' if audio_format == 'ogg' else 'wav'
+        output = os.path.splitext(fn)[0] + '.' + extension
+        timidity_args += ['-o', output, fn]
         p = subprocess.run(
             timidity_args, stdout=subprocess.PIPE, stderr=subprocess.PIPE
         )
