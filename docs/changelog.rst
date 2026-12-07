@@ -23,6 +23,8 @@ Version 2.x
 
 .. version:: 2.6
 
+   - Add opt-in :doc:`interactive playback <playback>` for HTML block scores,
+     including native note/measure highlighting and click-to-seek.
    - Add :confval:`lilypond_score_color_scheme` to control HTML score appearance,
      with automatic system preference detection and support for the light/dark
      switch of popular themes (Furo, PyData Sphinx Theme, Sphinx Book Theme,

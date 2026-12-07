@@ -128,6 +128,7 @@ Contents
 
    usage
    examples
+   playback
    conf
    changelog
 

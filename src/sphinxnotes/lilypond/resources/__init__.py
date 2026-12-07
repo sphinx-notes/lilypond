@@ -1,0 +1,1 @@
+"""Packaged LilyPond instrumentation resources."""

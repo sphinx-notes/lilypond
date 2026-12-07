@@ -1,0 +1,154 @@
+.lilypond-playback {
+    --lilypond-playback-note-color: #f05a28;
+    --lilypond-playback-measure-color: rgb(255 185 40 / 24%);
+    --lilypond-playback-focus-color: #2589dc;
+    --lilypond-playback-controls-background: var(--color-background-primary, var(--bs-body-bg, Canvas));
+    color: inherit;
+}
+
+.lilypond-playback[data-color-scheme="auto"] {
+    color: var(--lilypond-playback-auto-color, inherit);
+    background: var(--lilypond-playback-auto-background, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+    .lilypond-playback[data-color-scheme="auto"] {
+        color-scheme: dark;
+        --lilypond-playback-auto-color: #e8e6e3;
+        --lilypond-playback-auto-background: #202124;
+        --lilypond-playback-controls-background: #202124;
+    }
+}
+
+/* Explicit theme choices override the system preference, as for static scores. */
+:is(html, body):is(
+    [data-theme="light"], [data-bs-theme="light"], [data-color-mode="light"],
+    [data-mode="light"], [data-md-color-scheme="default"], .light
+) .lilypond-playback[data-color-scheme="auto"] {
+    color-scheme: light;
+    --lilypond-playback-auto-color: #20252b;
+    --lilypond-playback-auto-background: #fff;
+    --lilypond-playback-controls-background: #fff;
+}
+
+:is(html, body):is(
+    [data-theme="dark"], [data-bs-theme="dark"], [data-color-mode="dark"],
+    [data-mode="dark"], [data-mode="darkest"], [data-md-color-scheme="slate"], .dark
+) .lilypond-playback[data-color-scheme="auto"] {
+    color-scheme: dark;
+    --lilypond-playback-auto-color: #e8e6e3;
+    --lilypond-playback-auto-background: #202124;
+    --lilypond-playback-controls-background: #202124;
+}
+
+.lilypond-playback[data-color-scheme="light"] {
+    color-scheme: light;
+    color: #20252b;
+    background: #fff;
+    --lilypond-playback-controls-background: #fff;
+}
+
+.lilypond-playback[data-color-scheme="dark"] {
+    color-scheme: dark;
+    color: #e8e6e3;
+    background: #202124;
+    --lilypond-playback-controls-background: #202124;
+}
+
+.lilypond-playback .controls {
+    position: sticky;
+    top: var(--lilypond-playback-sticky-top, 0);
+    z-index: 2;
+    padding: .5rem;
+    background: var(--lilypond-playback-controls-background);
+}
+
+.lilypond-playback .notation {
+    overflow-x: auto;
+    margin-block: 1rem;
+    padding-block: .5rem;
+}
+
+.lilypond-playback .notation svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: inherit !important;
+    fill: currentColor;
+}
+
+.lilypond-playback .notation svg [data-note-id].is-active {
+    color: var(--lilypond-playback-note-color) !important;
+}
+
+.lilypond-playback .notation svg [data-note-id].is-active * {
+    color: inherit !important;
+}
+
+.lilypond-playback .measure-background {
+    fill: transparent;
+    stroke: none;
+    pointer-events: all;
+}
+
+.lilypond-playback .measure-background.is-active {
+    fill: var(--lilypond-playback-measure-color);
+}
+
+.lilypond-playback .seek-target {
+    cursor: pointer;
+}
+
+.lilypond-playback .seek-target:focus-visible {
+    outline: 2px solid var(--lilypond-playback-focus-color);
+    outline-offset: 2px;
+}
+
+.lilypond-playback .measure-background:focus-visible {
+    stroke: var(--lilypond-playback-focus-color);
+    stroke-width: .15;
+}
+
+.lilypond-playback .occurrence-picker {
+    display: block;
+    margin-block-start: .5rem;
+}
+
+.lilypond-playback .occurrence-picker[hidden] {
+    display: none;
+}
+
+.lilypond-playback .occurrence-select {
+    max-width: 100%;
+    font: inherit;
+}
+
+.lilypond-playback audio {
+    display: block;
+    width: 100%;
+    margin-block-start: .5rem;
+}
+
+.lilypond-playback .position {
+    display: block;
+    margin-block-start: .5rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+@media print {
+    .lilypond-playback {
+        color: #000 !important;
+        background: transparent !important;
+    }
+    .lilypond-playback .controls,
+    .lilypond-playback .measure-layer {
+        display: none !important;
+    }
+    .lilypond-playback .notation svg [data-note-id].is-active {
+        color: inherit !important;
+    }
+    .lilypond-playback .seek-target:focus-visible {
+        outline: none;
+    }
+}

@@ -37,6 +37,16 @@ Configuration
    for manual switches that leave no marker in the DOM, only the system
    preference is honored.
 
+.. std:confval:: lilypond_interactive
+
+   Enable :doc:`interactive playback <playback>` for block scores in HTML.
+   Defaults to false. Individual directives can opt in with ``:interactive:``
+   or opt out with ``:nointeractive:``.
+
+.. std:confval:: lilypond_playback_follow
+
+   Initial state of the interactive player's follow checkbox. Defaults to true.
+
 .. autoconfval:: lilypond_audio_format
 
    Format of outputed audio, available values: ['wav', 'ogg', 'mp3']

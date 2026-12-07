@@ -63,8 +63,9 @@ class Output(object):
     tracks: list[str]  # MIDI track names, used as audio title
     audios: list[str]
 
-    def __init__(self, outdir: str):
+    def __init__(self, outdir: str, score_format: str | None = None):
         self.outdir = outdir
+        score_format = score_format or Config.score_format
 
         prefix = path.join(outdir, self.BASENAME)
 
@@ -73,21 +74,21 @@ class Output(object):
             raise Error('Lilypond source is not a file: %s' % srcfn)
         self.source = srcfn
 
-        scorefn = prefix + '.' + Config.score_format
+        scorefn = prefix + '.' + score_format
         self.score = scorefn if path.isfile(scorefn) else None
 
-        croppedfn = prefix + '.cropped.' + Config.score_format
+        croppedfn = prefix + '.cropped.' + score_format
         self.cropped_score = croppedfn if path.isfile(croppedfn) else None
 
         # May multiple scores generated
         self.paged_scores = []
-        if Config.score_format in ['png', 'svg']:
-            if Config.score_format == 'png':
+        if score_format in ['png', 'svg']:
+            if score_format == 'png':
                 pattern = prefix + '-page%d.png'
-            elif Config.score_format == 'svg':
+            elif score_format == 'svg':
                 pattern = prefix + '-%d.svg'
             else:
-                raise Error('Unknown score format: %s' % Config.score_format)
+                raise Error('Unknown score format: %s' % score_format)
             self.paged_scores += self._collect_by_index(pattern)
 
         if not any([self.score, self.cropped_score, self.paged_scores]):
@@ -173,25 +174,37 @@ class Document(object):
                 % (language, cursor.document.filename)
             )
 
-    def output(self, outdir: str, crop: bool) -> Output:
+    def output(
+        self,
+        outdir: str,
+        crop: bool,
+        *,
+        score_format: str | None = None,
+        include_paths: list[str] | None = None,
+        extra_args: list[str] | None = None,
+        generate_audio: bool = True,
+    ) -> Output:
         """Output scores and related files from LilyPond Document."""
+        score_format = score_format or Config.score_format
         args = Config.lilypond_args.copy()
         args += ['-o', outdir]
 
-        for i in Config.include_paths:
+        for i in Config.include_paths if include_paths is None else include_paths:
             args += ['--include', i]
 
-        if Config.score_format in ['png', 'pdf', 'ps', 'eps']:
-            args += ['--formats', Config.score_format]
-            if Config.score_format == 'png':
+        if score_format in ['png', 'pdf', 'ps', 'eps']:
+            args += ['--formats', score_format]
+            if score_format == 'png':
                 args += ['-dresolution=%d' % Config.png_resolution]
-        elif Config.score_format == 'svg':
+        elif score_format == 'svg':
             args += ['-dbackend=svg']
         else:
-            raise Error('Unknown score format: %s' % Config.score_format)
+            raise Error('Unknown score format: %s' % score_format)
 
         if crop:
             args += ['-dcrop=#t']
+        if extra_args:
+            args += extra_args
 
         prefix = path.join(outdir, Output.BASENAME)
         srcfn = prefix + '.ly'
@@ -215,10 +228,11 @@ class Document(object):
             )
 
         # Generate audios.
-        for fn in Output._collect_by_ext(outdir, '.midi'):
-            self._midi_to_audio(fn)
+        if generate_audio:
+            for fn in Output._collect_by_ext(outdir, '.midi'):
+                self._midi_to_audio(fn)
 
-        return Output(outdir)
+        return Output(outdir, score_format=score_format)
 
     def _midi_to_audio(self, midifn: str):
         midi.to_audio(
